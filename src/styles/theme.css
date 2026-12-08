@@ -927,15 +927,12 @@ mark.hl-green {
 
 /* Test & Exam Studio */
 .quiz-container {
-  max-width: 920px;
+  max-width: 780px;
   margin: 0 auto;
 }
 
 .quiz-layout {
-  display: grid;
-  grid-template-columns: 1fr 230px;
-  gap: 18px;
-  align-items: start;
+  display: block;
 }
 
 .question-prompt {
@@ -1095,44 +1092,6 @@ mark.hl-green {
   gap: 4px;
 }
 
-.q-nav-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-}
-
-.q-nav-dot {
-  min-height: 38px;
-  border-radius: 7px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface-alt);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  font-weight: 600;
-  position: relative;
-}
-
-.q-nav-dot.current {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-
-.q-nav-dot.answered {
-  background: var(--bg-accent-soft);
-  color: var(--accent);
-}
-
-.q-nav-dot.flagged::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--warning);
-}
-
 .select {
   width: 100%;
   min-height: 44px;
@@ -1177,8 +1136,7 @@ mark.hl-green {
 }
 
 .option-btn,
-.tap-chip,
-.q-nav-dot {
+.tap-chip {
   transition:
     transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.18s ease,
@@ -1188,8 +1146,7 @@ mark.hl-green {
 }
 
 .option-btn:active:not(:disabled),
-.tap-chip:active:not(:disabled),
-.q-nav-dot:active {
+.tap-chip:active:not(:disabled) {
   transform: scale(0.985);
 }
 

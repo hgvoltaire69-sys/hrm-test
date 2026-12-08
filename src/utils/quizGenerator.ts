@@ -261,10 +261,10 @@ export function generateTestQuestions(decks: Deck[], config: TestConfig): ExamQu
   }
 
   // Combined / Mixed exam compiling ALL 5 test types together in a balanced round-robin!
+  const maxTotal =
+    mcqPool.length + idPool.length + enumPool.length + mtfPool.length + expPool.length;
   const targetTotal =
-    config.questionCount <= 0
-      ? Math.min(25, mcqPool.length + idPool.length + enumPool.length + mtfPool.length + expPool.length)
-      : config.questionCount;
+    config.questionCount <= 0 ? maxTotal : Math.min(config.questionCount, maxTotal);
 
   const buckets: Record<SingleQuestionType, ExamQuestion[]> = {
     mcq: mcqPool,

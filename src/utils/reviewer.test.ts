@@ -64,16 +64,16 @@ describe('sampleDecks & multi-format test engine', () => {
     }
   });
 
-  it('compiles all 5 test types together in mixed exam mode', () => {
+  it('compiles all 5 test types together in mixed exam mode and picks max questions when questionCount is 0', () => {
     const questions = generateTestQuestions(SAMPLE_DECKS, {
       testType: 'mixed',
       mode: 'exam',
       scopeDeckId: 'all',
-      questionCount: 15,
+      questionCount: 0,
       timeLimitMinutes: 15,
     });
 
-    expect(questions).toHaveLength(15);
+    expect(questions.length).toBeGreaterThan(25);
     const types = new Set(questions.map((q) => q.type));
     expect(types.has('mcq')).toBe(true);
     expect(types.has('identification')).toBe(true);

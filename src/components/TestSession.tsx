@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Clock,
-  Flag,
   Play,
   RotateCcw,
   XCircle,
@@ -58,7 +57,6 @@ export function TestSession({
   const [testType, setTestType] = useState<TestType>(initialConfig.testType);
   const [mode, setMode] = useState<ExamMode>(initialConfig.mode);
   const [scopeDeckId, setScopeDeckId] = useState<string>(initialConfig.scopeDeckId);
-  const [questionCount, setQuestionCount] = useState<number>(15);
   const [timeLimitMinutes, setTimeLimitMinutes] = useState<number>(15);
 
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
@@ -88,13 +86,11 @@ export function TestSession({
     setScopeDeckId(initialConfig.scopeDeckId);
 
     if (initialConfig.autoStartToken) {
-      const count = initialConfig.mode === 'exam' ? 20 : 12;
-      setQuestionCount(count);
       startWithConfig({
         testType: initialConfig.testType,
         mode: initialConfig.mode,
         scopeDeckId: initialConfig.scopeDeckId,
-        questionCount: count,
+        questionCount: 0,
         timeLimitMinutes: 15,
       });
     } else {
@@ -104,7 +100,7 @@ export function TestSession({
   }, [initialConfig.autoStartToken]);
 
   const getScopeTitle = () => {
-    if (scopeDeckId === 'all') return 'All Topics 5–8 + Recall';
+    if (scopeDeckId === 'all') return 'All Topics';
     return decks.find((d) => d.id === scopeDeckId)?.title ?? 'Custom Scope';
   };
 
@@ -157,12 +153,6 @@ export function TestSession({
   const updateCurrentQuestion = (updater: (q: ExamQuestion) => ExamQuestion) => {
     if (mode === 'practice' && checkedPractice[currentIdx]) return;
     setQuestions((prev) => prev.map((q, idx) => (idx === currentIdx ? updater(q) : q)));
-  };
-
-  const toggleFlag = () => {
-    setQuestions((prev) =>
-      prev.map((q, idx) => (idx === currentIdx ? { ...q, flagged: !q.flagged } : q)),
-    );
   };
 
   const formatTimer = (secs: number) => {
@@ -231,7 +221,7 @@ export function TestSession({
                 className={`tap-chip ${scopeDeckId === 'all' ? 'active' : ''}`}
                 onClick={() => setScopeDeckId('all')}
               >
-                All Topics 5–8 + Recall
+                All Topics
               </button>
               {decks.map((d, idx) => (
                 <button
@@ -241,22 +231,6 @@ export function TestSession({
                   onClick={() => setScopeDeckId(d.id)}
                 >
                   {idx < 4 ? `Topic ${idx + 5}` : 'Quick-Recall'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <div className="field-label">Number of Questions (Available: {availableCount})</div>
-            <div className="tap-chip-grid">
-              {[5, 10, 15, 20, 0].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  className={`tap-chip ${questionCount === n ? 'active' : ''}`}
-                  onClick={() => setQuestionCount(n)}
-                >
-                  {n === 0 ? `All (${Math.min(25, availableCount)})` : `${n} Questions`}
                 </button>
               ))}
             </div>
@@ -302,13 +276,13 @@ export function TestSession({
                   testType,
                   mode,
                   scopeDeckId,
-                  questionCount,
+                  questionCount: 0,
                   timeLimitMinutes,
                 })
               }
             >
               <Play size={16} />
-              <span>Start {mode === 'exam' ? 'Real Exam' : 'Practice Test'}</span>
+              <span>Start {mode === 'exam' ? 'Real Exam' : 'Practice Test'} ({availableCount} items)</span>
             </button>
           </div>
         </div>
@@ -540,14 +514,6 @@ export function TestSession({
             }}
           >
             <span className="pill pill-neutral">{current.topicLabel}</span>
-            <button
-              type="button"
-              className={`btn btn-sm ${current.flagged ? 'btn-primary' : 'btn-ghost'}`}
-              onClick={toggleFlag}
-            >
-              <Flag size={14} />
-              <span>{current.flagged ? 'Flagged' : 'Flag'}</span>
-            </button>
           </div>
 
           {/* 1. MULTIPLE CHOICE */}
@@ -951,40 +917,6 @@ export function TestSession({
             )}
           </div>
         </div>
-
-        {/* Question Navigator */}
-        <aside className="panel" style={{ padding: 18 }}>
-          <div style={{ fontWeight: 700, fontSize: '0.86rem', marginBottom: 10 }}>
-            Question Navigator
-          </div>
-          <div className="q-nav-grid">
-            {questions.map((q, idx) => (
-              <button
-                key={`${q.id}-${idx}`}
-                type="button"
-                className={`q-nav-dot ${idx === currentIdx ? 'current' : ''} ${
-                  isQuestionAnswered(q) ? 'answered' : ''
-                } ${q.flagged ? 'flagged' : ''}`}
-                onClick={() => setCurrentIdx(idx)}
-                aria-label={`Jump to question ${idx + 1}`}
-              >
-                {idx + 1}
-              </button>
-            ))}
-          </div>
-          <div
-            style={{
-              marginTop: 12,
-              fontSize: '0.74rem',
-              color: 'var(--text-muted)',
-              display: 'grid',
-              gap: 3,
-            }}
-          >
-            <span>Tinted = Answered</span>
-            <span>Amber dot = Flagged</span>
-          </div>
-        </aside>
       </div>
     </div>
   );

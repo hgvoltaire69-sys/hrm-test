@@ -30,7 +30,7 @@ export function App() {
   const allCombinedDeck: Deck = useMemo(
     () => ({
       id: 'all',
-      title: 'All Topics (Topics 5–8 + Quick-Recall)',
+      title: 'All Topics',
       description: 'Combined flashcards across all topics and the Quick-Recall Table.',
       category: 'Full Coverage',
       createdAt: '2026-12-08T00:00:00.000Z',

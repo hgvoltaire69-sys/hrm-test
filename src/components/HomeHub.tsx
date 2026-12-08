@@ -101,7 +101,7 @@ export function HomeHub({
 
   const selectedLabel =
     selectedTopic === 'all'
-      ? 'All Topics (Topics 5–8 + Quick-Recall)'
+      ? 'All Topics'
       : selectedDeckObj?.title ?? '';
 
   // STEP 2: User picked a topic -> Choose Test Type or Flashcards
@@ -256,7 +256,7 @@ export function HomeHub({
             <div className="topic-row-left">
               <span className="topic-row-badge all">All</span>
               <div>
-                <div className="topic-row-title">All Topics (Topics 5–8 + Quick-Recall)</div>
+                <div className="topic-row-title">All Topics</div>
                 <div className="topic-row-meta">{totalItems} items · Full final exam scope</div>
               </div>
             </div>
