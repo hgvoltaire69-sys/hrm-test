@@ -190,13 +190,7 @@ function makeExplainPool(decks: Deck[], scopeDeckId: string): ExplainQuestion[] 
   return filterSpecialPool(EXPLAIN_BANK, decks, scopeDeckId).map((seed) => ({
     ...seed,
     type: 'explain',
-    allConcepts: shuffleArray([
-      ...seed.coreConcepts,
-      ...seed.detailConcepts,
-      ...seed.trapConcepts,
-    ]),
-    selectedConcepts: [],
-    depthMode: 'short',
+    userResponse: '',
     flagged: false,
   }));
 }
@@ -321,8 +315,89 @@ export function isQuestionAnswered(q: ExamQuestion): boolean {
       if (q.selectedTruth === 'false') return q.selectedCorrection !== '';
       return false;
     case 'explain':
-      return q.selectedConcepts.length > 0;
+      return q.userResponse.trim().length > 0;
   }
+}
+
+const STOPWORDS = new Set([
+  'the',
+  'and',
+  'for',
+  'with',
+  'that',
+  'this',
+  'from',
+  'are',
+  'was',
+  'were',
+  'not',
+  'into',
+  'must',
+  'can',
+  'only',
+  'than',
+  'when',
+  'what',
+  'how',
+  'who',
+  'they',
+  'their',
+  'its',
+  'such',
+  'have',
+  'has',
+  'been',
+  'also',
+  'over',
+  'other',
+  'more',
+  'less',
+  'both',
+  'each',
+  'one',
+  'two',
+]);
+
+function normalizeText(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .replace(/-/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function levenshtein(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  const dp: number[] = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const temp = dp[j];
+      if (a[i - 1] === b[j - 1]) {
+        dp[j] = prev;
+      } else {
+        dp[j] = 1 + Math.min(prev, dp[j], dp[j - 1]);
+      }
+      prev = temp;
+    }
+  }
+  return dp[n];
+}
+
+function tokenMatchesFuzzy(userTokens: string[], targetToken: string): boolean {
+  if (userTokens.includes(targetToken)) return true;
+  if (targetToken.length < 5) return false;
+  const maxDist = targetToken.length >= 8 ? 2 : 1;
+  return userTokens.some(
+    (ut) =>
+      ut.length >= 4 &&
+      Math.abs(ut.length - targetToken.length) <= maxDist &&
+      levenshtein(ut, targetToken) <= maxDist,
+  );
 }
 
 export interface QuestionEvaluation {
@@ -462,36 +537,107 @@ export function evaluateQuestion(q: ExamQuestion): QuestionEvaluation {
     }
 
     case 'explain': {
-      const selectedSet = new Set(q.selectedConcepts);
-      const expected =
-        q.depthMode === 'full' ? [...q.coreConcepts, ...q.detailConcepts] : q.coreConcepts;
-      const missed = expected.filter((c) => !selectedSet.has(c));
-      const pickedTraps = q.selectedConcepts.filter((c) => q.trapConcepts.includes(c));
-      const isCorrect = missed.length === 0 && pickedTraps.length === 0;
+      const rawUser = q.userResponse.trim();
+      if (!rawUser) {
+        return {
+          isCorrect: false,
+          headline: 'No Explanation Provided',
+          userSummary: '(Unanswered)',
+          correctSummary: q.reviewerAnswer,
+          whyWrongDetails: ['Type a short phrase, keywords, or full explanation matching the reviewer.', q.reviewerAnswer],
+        };
+      }
 
-      const whyWrongDetails: string[] = [];
-      if (!isCorrect) {
-        if (missed.length > 0) {
-          whyWrongDetails.push(
-            `Missing key concept(s) for ${q.depthMode === 'full' ? 'a full answer' : 'a short phrase'}: ${missed.join(' | ')}.`,
-          );
+      const normUser = normalizeText(rawUser);
+      const userTokens = normUser.split(' ').filter(Boolean);
+
+      // 1. Check explicit contradictions with the reviewer
+      const hitContradiction = q.contradictionPhrases?.find((c) =>
+        normUser.includes(normalizeText(c.phrase)),
+      );
+      if (hitContradiction) {
+        return {
+          isCorrect: false,
+          headline: 'Contradicts the Reviewer Rule',
+          userSummary: rawUser,
+          correctSummary: q.reviewerAnswer,
+          whyWrongDetails: [
+            hitContradiction.reason,
+            `Reviewer answer: ${q.reviewerAnswer}`,
+          ],
+        };
+      }
+
+      // 2. Match curated reviewer keywords / phrases (with fuzzy typo support for words)
+      const matchedKeywords: string[] = [];
+      for (const kw of q.acceptedKeywords) {
+        const normKw = normalizeText(kw);
+        if (!normKw) continue;
+        const kwParts = normKw.split(' ').filter(Boolean);
+        const isMatched =
+          normUser.includes(normKw) ||
+          (kwParts.length === 1 && tokenMatchesFuzzy(userTokens, kwParts[0])) ||
+          (kwParts.length > 1 &&
+            kwParts.every((part) => tokenMatchesFuzzy(userTokens, part)));
+        if (isMatched) {
+          matchedKeywords.push(kw);
         }
-        pickedTraps.forEach((trap) => {
-          const note = q.trapNotes?.[trap];
-          whyWrongDetails.push(note ? `Inaccurate concept "${trap}": ${note}` : `Inaccurate concept: "${trap}".`);
-        });
-        if (q.explanation) whyWrongDetails.push(q.explanation);
+      }
+
+      // 3. Also check meaningful vocabulary overlap with reviewerAnswer + keyPoint
+      const reviewerTokens = Array.from(
+        new Set(
+          normalizeText(`${q.reviewerAnswer} ${q.keyPoint}`)
+            .split(' ')
+            .filter((t) => t.length >= 4 && !STOPWORDS.has(t)),
+        ),
+      );
+      const matchedReviewerTokens = reviewerTokens.filter((rt) =>
+        tokenMatchesFuzzy(userTokens, rt),
+      );
+      const overlapRatio =
+        reviewerTokens.length > 0 ? matchedReviewerTokens.length / reviewerTokens.length : 0;
+
+      // Accept short phrases / keywords / close paraphrases as correct!
+      const isShortKeywordMatch = matchedKeywords.length >= 1 && userTokens.length <= 6;
+      const isMultiConceptMatch = matchedKeywords.length >= 2 || overlapRatio >= 0.22;
+      const isStrongMatch = matchedKeywords.length >= 4 || overlapRatio >= 0.45;
+      const isCorrect = isShortKeywordMatch || isMultiConceptMatch;
+
+      if (isCorrect) {
+        const feedbackDetails: string[] = [];
+        if (matchedKeywords.length > 0) {
+          feedbackDetails.push(`Matched reviewer idea(s): ${matchedKeywords.slice(0, 5).join(', ')}.`);
+        }
+        if (!isStrongMatch) {
+          feedbackDetails.push(
+            `Close / short-phrase match accepted! For a complete exam answer, also include: ${q.reviewerAnswer}`,
+          );
+        } else {
+          feedbackDetails.push(`Full reviewer comparison: ${q.reviewerAnswer}`);
+        }
+
+        return {
+          isCorrect: true,
+          headline: isStrongMatch
+            ? 'Correct — Matches Reviewer!'
+            : 'Marked Correct (Close / Short Phrase)!',
+          userSummary: rawUser,
+          correctSummary: q.reviewerAnswer,
+          whyWrongDetails: feedbackDetails,
+        };
       }
 
       return {
-        isCorrect,
-        headline: isCorrect
-          ? `Strong Explanation (${q.depthMode === 'full' ? 'Full Answer' : 'Short Phrase'})!`
-          : 'Explanation Needs Refinement',
-        userSummary:
-          q.selectedConcepts.length > 0 ? q.selectedConcepts.join(' · ') : '(No concepts selected)',
-        correctSummary: expected.join(' · '),
-        whyWrongDetails,
+        isCorrect: false,
+        headline: 'Needs More Accuracy — Does Not Match Reviewer',
+        userSummary: rawUser,
+        correctSummary: q.reviewerAnswer,
+        whyWrongDetails: [
+          `Your answer missed the key reviewer concepts for "${q.targetTerm}".`,
+          `Key terms/ideas to include: ${q.acceptedKeywords.slice(0, 5).join(', ')}.`,
+          `Reviewer answer: ${q.reviewerAnswer}`,
+        ],
       };
     }
   }

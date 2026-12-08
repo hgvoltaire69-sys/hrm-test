@@ -132,22 +132,38 @@ describe('sampleDecks & multi-format test engine', () => {
     const [expQ] = generateTestQuestions(SAMPLE_DECKS, {
       testType: 'explain',
       mode: 'practice',
-      scopeDeckId: 'topic-8-engagement-culture-future',
-      questionCount: 1,
+      scopeDeckId: 'topic-5-compensation-benefits',
+      questionCount: 0,
       timeLimitMinutes: 10,
     });
+    expect(expQ.type).toBe('explain');
     if (expQ.type === 'explain') {
-      const answered = { ...expQ, selectedConcepts: expQ.coreConcepts };
-      expect(isQuestionAnswered(answered)).toBe(true);
-      const okEv = evaluateQuestion(answered);
-      expect(okEv.isCorrect).toBe(true);
+      // Unanswered is false
+      expect(isQuestionAnswered(expQ)).toBe(false);
 
-      const trapEv = evaluateQuestion({
+      // Short phrase / keyword match -> marked correct WITH feedback
+      const shortMatch = { ...expQ, userResponse: expQ.acceptedKeywords[0] };
+      expect(isQuestionAnswered(shortMatch)).toBe(true);
+      const closeEv = evaluateQuestion(shortMatch);
+      expect(closeEv.isCorrect).toBe(true);
+      expect(closeEv.whyWrongDetails.length).toBeGreaterThan(0);
+
+      // Contradiction -> marked incorrect with reason
+      if (expQ.contradictionPhrases && expQ.contradictionPhrases.length > 0) {
+        const contraEv = evaluateQuestion({
+          ...expQ,
+          userResponse: expQ.contradictionPhrases[0].phrase,
+        });
+        expect(contraEv.isCorrect).toBe(false);
+        expect(contraEv.whyWrongDetails.length).toBeGreaterThan(0);
+      }
+
+      // Unrelated gibberish -> marked incorrect
+      const wrongEv = evaluateQuestion({
         ...expQ,
-        selectedConcepts: [...expQ.coreConcepts, expQ.trapConcepts[0]],
+        userResponse: 'completely unrelated banana pizza statement',
       });
-      expect(trapEv.isCorrect).toBe(false);
-      expect(trapEv.whyWrongDetails.some((d) => d.includes('Inaccurate concept'))).toBe(true);
+      expect(wrongEv.isCorrect).toBe(false);
     }
   });
 });

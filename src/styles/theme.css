@@ -1092,6 +1092,32 @@ mark.hl-green {
   gap: 4px;
 }
 
+.explain-textarea {
+  width: 100%;
+  min-height: 112px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  resize: vertical;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.explain-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--bg-surface);
+  box-shadow: 0 0 0 3px var(--bg-accent-soft);
+}
+
+.explain-textarea:disabled {
+  opacity: 0.75;
+}
+
 .select {
   width: 100%;
   min-height: 44px;

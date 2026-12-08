@@ -105,13 +105,12 @@ export interface ModifiedTfQuestion extends BaseQuestion {
 export interface ExplainQuestion extends BaseQuestion {
   type: 'explain';
   targetTerm: string;
-  coreConcepts: string[]; // essential short-phrase concepts
-  detailConcepts: string[]; // deeper concepts for full explanations
-  trapConcepts: string[]; // inaccurate/wrong-topic traps
-  allConcepts: string[];
-  trapNotes?: Record<string, string>;
-  selectedConcepts: string[];
-  depthMode: 'short' | 'full';
+  reviewerAnswer: string;
+  acceptedKeywords: string[];
+  coreConcepts: string[];
+  detailConcepts: string[];
+  contradictionPhrases?: { phrase: string; reason: string }[];
+  userResponse: string;
 }
 
 export type ExamQuestion =

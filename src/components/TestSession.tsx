@@ -133,7 +133,7 @@ export function TestSession({
       case 'modified_tf':
         return { ...q, selectedTruth: '', selectedCorrection: '', flagged: false };
       case 'explain':
-        return { ...q, selectedConcepts: [], flagged: false };
+        return { ...q, userResponse: '', flagged: false };
     }
   };
 
@@ -417,25 +417,23 @@ export function TestSession({
                 </div>
 
                 {!ev.isCorrect && (
-                  <>
-                    <div>
-                      <span style={{ color: 'var(--text-muted)' }}>Correct answer: </span>
-                      <span style={{ fontWeight: 600, color: 'var(--success)' }}>
-                        {ev.correctSummary}
-                      </span>
-                    </div>
+                  <div>
+                    <span style={{ color: 'var(--text-muted)' }}>Correct answer: </span>
+                    <span style={{ fontWeight: 600, color: 'var(--success)' }}>
+                      {ev.correctSummary}
+                    </span>
+                  </div>
+                )}
 
-                    {ev.whyWrongDetails.length > 0 && (
-                      <div className="feedback-box wrong">
-                        <strong>Why it was wrong:</strong>
-                        <ul>
-                          {ev.whyWrongDetails.map((line, i) => (
-                            <li key={i}>{line}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </>
+                {ev.whyWrongDetails.length > 0 && (
+                  <div className={`feedback-box ${ev.isCorrect ? 'right' : 'wrong'}`}>
+                    <strong>{ev.isCorrect ? 'Feedback & Reviewer Comparison:' : 'Why it was wrong:'}</strong>
+                    <ul>
+                      {ev.whyWrongDetails.map((line, i) => (
+                        <li key={i}>{line}</li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
 
                 <div className="cue-box yellow">
@@ -741,7 +739,7 @@ export function TestSession({
             </>
           )}
 
-          {/* 5. EXPLAIN IN YOUR OWN WORDS (Tap Concept Builder - Zero Typing) */}
+          {/* 5. EXPLAIN IN YOUR OWN WORDS (Typed Answer Matched Against Reviewer) */}
           {current.type === 'explain' && (
             <>
               <div style={{ marginBottom: 8 }}>
@@ -749,81 +747,25 @@ export function TestSession({
               </div>
               <h3 className="question-prompt">{current.prompt}</h3>
 
-              <div className="tap-chip-grid two-col" style={{ marginBottom: 14 }}>
-                <button
-                  type="button"
-                  disabled={isChecked}
-                  className={`tap-chip ${current.depthMode === 'short' ? 'active' : ''}`}
-                  onClick={() =>
-                    updateCurrentQuestion((q) =>
-                      q.type === 'explain' ? { ...q, depthMode: 'short' } : q,
-                    )
-                  }
-                >
-                  Short Phrase ({current.coreConcepts.length} core ideas)
-                </button>
-                <button
-                  type="button"
-                  disabled={isChecked}
-                  className={`tap-chip ${current.depthMode === 'full' ? 'active' : ''}`}
-                  onClick={() =>
-                    updateCurrentQuestion((q) =>
-                      q.type === 'explain' ? { ...q, depthMode: 'full' } : q,
-                    )
-                  }
-                >
-                  Full Answer ({current.coreConcepts.length + current.detailConcepts.length} ideas)
-                </button>
-              </div>
-
               <p className="tap-instruction">
-                Tap the concepts that accurately explain this term (avoid inaccurate traps):
+                Type your explanation in your own words — keywords, a short phrase, or a full
+                answer are all accepted if they match the reviewer.
               </p>
 
-              <div className="option-list">
-                {current.allConcepts.map((concept) => {
-                  const isSelected = current.selectedConcepts.includes(concept);
-                  const expectedList =
-                    current.depthMode === 'full'
-                      ? [...current.coreConcepts, ...current.detailConcepts]
-                      : current.coreConcepts;
-                  const isExpected = expectedList.includes(concept);
-                  const isTrap = current.trapConcepts.includes(concept);
-
-                  let cls = '';
-                  if (isChecked) {
-                    if (isExpected) cls = 'correct';
-                    else if (isSelected && isTrap) cls = 'incorrect';
-                  } else if (isSelected) {
-                    cls = 'selected';
+              <div style={{ marginBottom: 14 }}>
+                <textarea
+                  className="explain-textarea"
+                  rows={4}
+                  disabled={isChecked}
+                  placeholder="Type keywords, a short phrase, or your full explanation..."
+                  aria-label="Explain in your own words"
+                  value={current.userResponse}
+                  onChange={(e) =>
+                    updateCurrentQuestion((q) =>
+                      q.type === 'explain' ? { ...q, userResponse: e.target.value } : q,
+                    )
                   }
-
-                  return (
-                    <button
-                      key={concept}
-                      type="button"
-                      disabled={isChecked}
-                      className={`option-btn ${cls}`}
-                      onClick={() =>
-                        updateCurrentQuestion((q) => {
-                          if (q.type !== 'explain') return q;
-                          const exists = q.selectedConcepts.includes(concept);
-                          return {
-                            ...q,
-                            selectedConcepts: exists
-                              ? q.selectedConcepts.filter((c) => c !== concept)
-                              : [...q.selectedConcepts, concept],
-                          };
-                        })
-                      }
-                    >
-                      <span className="option-letter">
-                        {isSelected ? <Check size={14} /> : ''}
-                      </span>
-                      <span>{concept}</span>
-                    </button>
-                  );
-                })}
+                />
               </div>
             </>
           )}
@@ -852,18 +794,17 @@ export function TestSession({
               </div>
 
               {!evaluation.isCorrect && (
-                <>
-                  <div style={{ fontSize: '0.86rem', marginBottom: 6 }}>
-                    <strong>Correct Answer:</strong> {evaluation.correctSummary}
-                  </div>
-                  {evaluation.whyWrongDetails.length > 0 && (
-                    <ul>
-                      {evaluation.whyWrongDetails.map((line, i) => (
-                        <li key={i}>{line}</li>
-                      ))}
-                    </ul>
-                  )}
-                </>
+                <div style={{ fontSize: '0.86rem', marginBottom: 6 }}>
+                  <strong>Correct Answer:</strong> {evaluation.correctSummary}
+                </div>
+              )}
+
+              {evaluation.whyWrongDetails.length > 0 && (
+                <ul>
+                  {evaluation.whyWrongDetails.map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
               )}
 
               <div className="cue-box yellow" style={{ marginTop: 10 }}>

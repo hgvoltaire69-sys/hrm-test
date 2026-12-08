@@ -22,7 +22,7 @@ export type ModifiedTfSeed = Omit<
 
 export type ExplainSeed = Omit<
   ExplainQuestion,
-  'allConcepts' | 'selectedConcepts' | 'depthMode' | 'flagged' | 'type'
+  'userResponse' | 'flagged' | 'type'
 >;
 
 export const IDENTIFICATION_BANK: IdentificationSeed[] = [
@@ -1701,6 +1701,23 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Total Compensation vs. Total Rewards',
     prompt:
       'Explain in your own words: What is Total Compensation, and what does Total Rewards add on top of it?',
+    reviewerAnswer:
+      'Total compensation is everything an employee receives in exchange for work (base pay + variable pay + benefits). Total rewards adds non-financial rewards on top—such as recognition, career growth, work-life balance, and a good work environment.',
+    acceptedKeywords: [
+      'non-financial',
+      'nonfinancial',
+      'recognition',
+      'career growth',
+      'work-life balance',
+      'work environment',
+      'base pay',
+      'variable pay',
+      'benefits',
+      'direct',
+      'indirect',
+      'engagement',
+      'retention',
+    ],
     coreConcepts: [
       'Total compensation = base pay + variable pay + benefits',
       'Total rewards adds non-financial rewards (recognition, growth, work-life balance, environment)',
@@ -1709,19 +1726,19 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'Financial rewards = direct pay (cash) + indirect benefits (insurance, leave)',
       'Non-financial rewards cost little yet strongly boost engagement and retention',
     ],
-    trapConcepts: [
-      'Total rewards includes only hourly wages and excludes benefits',
-      'Non-financial rewards are mandatory deductions under Art. 100',
+    contradictionPhrases: [
+      {
+        phrase: 'excludes benefits',
+        reason: 'Total compensation and total rewards both include benefits (indirect financial rewards).',
+      },
+      {
+        phrase: 'only base pay',
+        reason: 'Total compensation includes base pay, variable pay, and benefits, and total rewards adds non-financial rewards.',
+      },
     ],
-    trapNotes: {
-      'Total rewards includes only hourly wages and excludes benefits':
-        'Wrong—total rewards includes base pay, variable pay, benefits, AND non-financial rewards.',
-      'Non-financial rewards are mandatory deductions under Art. 100':
-        'Wrong—Art. 100 is the non-diminution of benefits rule; non-financial rewards are things like recognition and work-life balance.',
-    },
     keyPoint: 'Total rewards = base pay + variable pay + benefits + non-financial rewards.',
     explanation:
-      'Short phrase: Total compensation is pay + benefits; total rewards adds non-financial rewards. Full answer includes direct vs. indirect financial rewards and their impact on engagement/retention.',
+      'Financial rewards = direct (pay as money) + indirect (benefits like insurance and leave). Non-financial rewards cost little but strongly affect engagement and retention.',
   },
   {
     id: 'exp-t5-2',
@@ -1731,6 +1748,23 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Non-Diminution of Benefits (Art. 100)',
     prompt:
       'Explain in your own words: How do statutory and voluntary benefits differ, and when can a voluntary benefit NOT be removed?',
+    reviewerAnswer:
+      'Statutory benefits are required by law regardless of company policy. Voluntary benefits (e.g., HMO, rice allowance, life insurance, extra leave) are given by choice, but once given regularly and deliberately over a long time they cannot be withdrawn (non-diminution of benefits rule, Art. 100).',
+    acceptedKeywords: [
+      'required by law',
+      'mandatory',
+      'by choice',
+      'company-provided',
+      'non-diminution',
+      'cannot be withdrawn',
+      'cannot be removed',
+      'long practice',
+      'regularly',
+      'art 100',
+      'article 100',
+      'hmo',
+      'rice allowance',
+    ],
     coreConcepts: [
       'Statutory benefits are required by law; voluntary benefits are company-provided by choice',
       'Voluntary benefits given regularly and deliberately over a long time cannot be withdrawn (Art. 100)',
@@ -1739,21 +1773,21 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'Statutory benefits must be given regardless of company policy or agreement',
       'Examples of voluntary benefits: HMO coverage, rice allowance, life insurance, extra leave',
     ],
-    trapConcepts: [
-      'Employers may cancel long-standing rice or HMO allowances anytime with 5 days’ notice',
-      'Statutory benefits are optional unless stated in a CBA',
+    contradictionPhrases: [
+      {
+        phrase: 'can be removed anytime',
+        reason: 'Under Art. 100 (non-diminution of benefits), voluntary benefits established by long practice cannot be withdrawn.',
+      },
+      {
+        phrase: 'statutory benefits are optional',
+        reason: 'Statutory benefits are mandatory by law regardless of company policy or employee agreement.',
+      },
     ],
-    trapNotes: {
-      'Employers may cancel long-standing rice or HMO allowances anytime with 5 days’ notice':
-        'Wrong—Art. 100 (non-diminution of benefits) prohibits withdrawing voluntary benefits established by long practice.',
-      'Statutory benefits are optional unless stated in a CBA':
-        'Wrong—statutory benefits are mandatory by law regardless of company policy or agreement.',
-    },
     keyPoint:
       'Statutory benefits are required by law; voluntary benefits, once established by long practice, cannot be removed (non-diminution of benefits).',
     greenMemorize: ['Art. 100'],
     explanation:
-      'Short phrase: Statutory = required by law; voluntary = optional, but permanent once established by long practice under Art. 100.',
+      'Statutory benefits must be given regardless of company policy or agreement; voluntary benefits established regularly and deliberately over time become protected under Art. 100.',
   },
   {
     id: 'exp-t5-3',
@@ -1763,6 +1797,23 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Internal Equity, External Equity & Adams’ Equity Theory',
     prompt:
       'Explain in your own words: What are internal and external equity, and how do employees react under Adams’ Equity Theory?',
+    reviewerAnswer:
+      'Internal equity means pay is fair compared with other jobs inside the organization; external equity means pay is fair compared with other employers (checked via salary survey). Under Adams’ Equity Theory, employees compare their outcome-to-input ratio against a comparison person and restore fairness if imbalanced (lower effort, ask for a raise, or leave).',
+    acceptedKeywords: [
+      'inside',
+      'other employers',
+      'salary survey',
+      'outcomes',
+      'inputs',
+      'ratio',
+      'comparison',
+      'perceived fairness',
+      'fairness',
+      'lower effort',
+      'raise',
+      'leave',
+      'imbalance',
+    ],
     coreConcepts: [
       'Internal equity = fair pay vs. other jobs inside the company; external equity = fair pay vs. other employers (salary survey)',
       'Employees compare their outcome-to-input ratio against a comparison person',
@@ -1771,16 +1822,6 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'Perceived imbalance triggers actions to restore fairness: lower effort, ask for a raise, or leave',
       'Pay satisfaction depends more on perceived fairness than on the peso amount alone',
     ],
-    trapConcepts: [
-      'External equity is measured by job ranking inside the same department',
-      'Pay satisfaction depends solely on absolute salary amount regardless of peers',
-    ],
-    trapNotes: {
-      'External equity is measured by job ranking inside the same department':
-        'Wrong—job ranking inside the firm is internal job evaluation; external equity uses market salary surveys.',
-      'Pay satisfaction depends solely on absolute salary amount regardless of peers':
-        'Wrong—Adams’ Equity Theory shows perceived fairness compared to others drives satisfaction.',
-    },
     keyPoint:
       'Pay satisfaction depends more on perceived fairness than on the amount itself (Adams’ Equity Theory).',
     explanation:
@@ -1794,6 +1835,24 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Wage Distortion',
     prompt:
       'Explain in your own words: What causes wage distortion, and how must it be settled?',
+    reviewerAnswer:
+      'Wage distortion happens when a wage increase (usually from a new Wage Order) eliminates or severely shrinks the intended pay gap between employee groups based on skills, length of service, or other logical bases. It is resolved through grievance machinery/voluntary arbitration (unionized) or NCMB conciliation/NLRC (non-unionized), and is never a valid ground for a strike.',
+    acceptedKeywords: [
+      'wage increase',
+      'wage order',
+      'pay gap',
+      'shrinks',
+      'eliminates',
+      'erases',
+      'grievance',
+      'voluntary arbitration',
+      'ncmb',
+      'conciliation',
+      'nlrc',
+      'not a valid ground for a strike',
+      'never by strike',
+      'no strike',
+    ],
     coreConcepts: [
       'A wage increase (e.g., Wage Order) eliminates or shrinks intended pay gaps based on skills or length of service',
       'Resolved via grievance/voluntary arbitration (unionized) or NCMB/NLRC (non-unionized)—never by strike',
@@ -1802,20 +1861,20 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'Example: a minimum wage hike makes new hires’ pay almost equal to senior workers',
       'Wage distortion is NOT a valid ground for a strike',
     ],
-    trapConcepts: [
-      'Employees may stage an immediate legal strike after a 15-day cooling-off period',
-      'Wage distortion means deducting supplements like meals from wages',
+    contradictionPhrases: [
+      {
+        phrase: 'valid ground for a strike',
+        reason: 'The reviewer explicitly states wage distortion is NOT a valid ground for a strike.',
+      },
+      {
+        phrase: 'can strike',
+        reason: 'Wage distortion is resolved through grievance machinery or NCMB conciliation/NLRC, never by strike.',
+      },
     ],
-    trapNotes: {
-      'Employees may stage an immediate legal strike after a 15-day cooling-off period':
-        'Wrong—wage distortion is explicitly NOT a valid ground for a strike.',
-      'Wage distortion means deducting supplements like meals from wages':
-        'Wrong—deducting supplements is prohibited under Item 17 (Facilities vs. Supplements), not wage distortion.',
-    },
     keyPoint:
       'Wage distortion = a wage increase erases the pay gap between groups; it is resolved through grievance or conciliation, never by strike.',
     explanation:
-      'Wage distortion compresses intended pay differentials and is settled through established dispute channels, never strikes.',
+      'Example: a minimum wage increase brings new hires’ pay almost equal to senior workers.',
   },
 
   // TOPIC 6
@@ -1827,6 +1886,19 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Appropriate Bargaining Unit',
     prompt:
       'Explain in your own words: What is an appropriate bargaining unit, and who must be kept separate?',
+    reviewerAnswer:
+      'A bargaining unit is a group of employees who share a community of interest (similar duties, pay, working conditions) and are represented by one union under the same CBA. Rank-and-file and supervisory employees must be in separate bargaining units.',
+    acceptedKeywords: [
+      'community of interest',
+      'similar duties',
+      'one union',
+      'same cba',
+      'rank-and-file',
+      'rank and file',
+      'supervisory',
+      'supervisors',
+      'separate',
+    ],
     coreConcepts: [
       'A group of employees sharing a community of interest (similar duties, pay, working conditions) represented by one union',
       'Rank-and-file and supervisory employees must be in separate bargaining units',
@@ -1835,20 +1907,16 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'Employees in one bargaining unit are covered by the same CBA',
       'Managerial employees cannot join any union at all (Item 2)',
     ],
-    trapConcepts: [
-      'Supervisors and rank-and-file workers are merged into one bargaining unit by default',
-      'Every employee negotiates an individual CBA separately',
+    contradictionPhrases: [
+      {
+        phrase: 'same bargaining unit as rank',
+        reason: 'Rank-and-file and supervisory employees must be kept in separate bargaining units.',
+      },
     ],
-    trapNotes: {
-      'Supervisors and rank-and-file workers are merged into one bargaining unit by default':
-        'Wrong—the Labor Code requires rank-and-file and supervisory employees to be in separate bargaining units.',
-      'Every employee negotiates an individual CBA separately':
-        'Wrong—collective bargaining covers a bargaining unit represented by one SEBA.',
-    },
     keyPoint:
       'A bargaining unit groups employees with a community of interest; rank-and-file and supervisors are kept separate.',
     explanation:
-      'Community of interest defines the unit, while keeping rank-and-file and supervisors separate.',
+      'Employees in one bargaining unit share a community of interest and are covered by the same CBA, keeping rank-and-file and supervisors separate.',
   },
   {
     id: 'exp-t6-2',
@@ -1858,6 +1926,22 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Collective Bargaining Agreement (CBA)',
     prompt:
       'Explain in your own words: What is a CBA, why is it called the "law between the parties," and what are its durations?',
+    reviewerAnswer:
+      'A CBA is the written contract between the employer and exclusive bargaining agent setting wages, hours, benefits, and dispute rules—binding both for its term ("law between the parties"). Representation lasts 5 years, economic provisions are renegotiated within 3 years, and the freedom period is the last 60 days (Art. 265 [253-A]).',
+    acceptedKeywords: [
+      'written contract',
+      'law between the parties',
+      'binds both',
+      'binding',
+      'terms and conditions',
+      '5 years',
+      'five years',
+      '3 years',
+      'three years',
+      '60 days',
+      'freedom period',
+      'art 265',
+    ],
     coreConcepts: [
       'Written contract between employer and SEBA setting wages, hours, benefits, and dispute rules—binding on both for its term',
       '5-year representation term; economic terms renegotiated within 3 years; 60-day freedom period at the end',
@@ -1866,20 +1950,16 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'Typical contents include union security clause, grievance machinery, and voluntary arbitration',
       'Rival unions can only challenge the incumbent during the 60-day freedom period (Art. 265 [253-A])',
     ],
-    trapConcepts: [
-      'A CBA is an unwritten psychological expectation that either side may ignore',
-      'Economic provisions stay frozen for 10 years without renegotiation',
+    contradictionPhrases: [
+      {
+        phrase: 'unwritten',
+        reason: 'A CBA is a WRITTEN contract registered with DOLE (unlike the unwritten psychological contract).',
+      },
     ],
-    trapNotes: {
-      'A CBA is an unwritten psychological expectation that either side may ignore':
-        'Wrong—you are thinking of the psychological contract (Topic 8); a CBA is a binding written contract.',
-      'Economic provisions stay frozen for 10 years without renegotiation':
-        'Wrong—economic provisions must be renegotiated not later than 3 years (Art. 265 [253-A]).',
-    },
     keyPoint: 'A CBA is the law between the parties: it binds both employer and union for its term.',
     greenMemorize: ['Art. 265 [253-A]', '5 years', '3 years', '60 days'],
     explanation:
-      'The CBA governs terms and conditions of employment for the bargaining unit and binds both employer and union.',
+      'Under Art. 265 [253-A], representation lasts 5 years, economic terms are renegotiated within 3 years, and rival unions can only challenge during the last 60 days.',
   },
   {
     id: 'exp-t6-3',
@@ -1889,6 +1969,20 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Distributive vs. Integrative Bargaining',
     prompt:
       'Explain in your own words: How do distributive bargaining and integrative bargaining differ?',
+    reviewerAnswer:
+      'Distributive bargaining treats negotiation as a fixed pie where one side’s gain is the other’s loss (win-lose, e.g., arguing only over wage hike size). Integrative bargaining looks at underlying interests to expand the pie and find win-win solutions built on trust (Walton & McKersie, 1965).',
+    acceptedKeywords: [
+      'fixed pie',
+      'win-lose',
+      'win lose',
+      'expand the pie',
+      'win-win',
+      'win win',
+      'interests',
+      'trust',
+      'mutual',
+      'benefit both',
+    ],
     coreConcepts: [
       'Distributive = fixed pie, win-lose (what one side gains, the other loses)',
       'Integrative = expands the pie, win-win based on underlying interests and trust',
@@ -1897,19 +1991,9 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'Distributive example: arguing only over wage increase size; integrative example: trading a smaller raise for flexible schedules',
       'Framework from Walton and McKersie (1965)',
     ],
-    trapConcepts: [
-      'Distributive bargaining builds trust by expanding non-wage options for both sides',
-      'Integrative bargaining means compulsory arbitration by a Labor Arbiter',
-    ],
-    trapNotes: {
-      'Distributive bargaining builds trust by expanding non-wage options for both sides':
-        'Wrong—that describes INTEGRATIVE bargaining; distributive is fixed-pie win-lose.',
-      'Integrative bargaining means compulsory arbitration by a Labor Arbiter':
-        'Wrong—both distributive and integrative are approaches to negotiation, not compulsory arbitration.',
-    },
     keyPoint: 'Distributive = fixed pie, win-lose; integrative = expand the pie, win-win, built on trust.',
     explanation:
-      'Short phrase: Distributive is win-lose over a fixed pie; integrative is win-win by addressing mutual interests.',
+      'Distributive = fixed pie, win-lose; integrative = expand the pie, win-win based on underlying interests (Walton & McKersie, 1965).',
   },
   {
     id: 'exp-t6-4',
@@ -1919,6 +2003,20 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Inter-Union vs. Intra-Union Disputes (Med-Arbiter / BLR)',
     prompt:
       'Explain in your own words: What distinguishes inter-union from intra-union disputes, and which body resolves them?',
+    reviewerAnswer:
+      'An inter-union dispute is between two or more unions (e.g., over who represents the bargaining unit). An intra-union dispute is within one union (e.g., union elections, officers’ conduct, members’ rights). Both are handled by the DOLE Regional Office (Med-Arbiter) or BLR, not the NLRC.',
+    acceptedKeywords: [
+      'two or more unions',
+      'between unions',
+      'within one union',
+      'inside one union',
+      'med-arbiter',
+      'med arbiter',
+      'blr',
+      'dole',
+      'not nlrc',
+      'not the nlrc',
+    ],
     coreConcepts: [
       'Inter-union = between two or more unions (e.g., representation); intra-union = within one union (e.g., elections, officers)',
       'Handled by DOLE Regional Office (Med-Arbiter) or BLR—NOT the NLRC',
@@ -1927,20 +2025,16 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'A Med-Arbiter is a DOLE official who also handles petitions for certification election',
       'NLRC Labor Arbiters handle illegal dismissal, ULP, and money claims instead',
     ],
-    trapConcepts: [
-      'Intra-union disputes involve two rival unions fighting over a CBA',
-      'All union election disputes are filed with the NLRC Labor Arbiter',
+    contradictionPhrases: [
+      {
+        phrase: 'handled by the nlrc',
+        reason: 'Certification election petitions and union disputes go to the Med-Arbiter or BLR, NOT the NLRC.',
+      },
     ],
-    trapNotes: {
-      'Intra-union disputes involve two rival unions fighting over a CBA':
-        'Wrong—disputes between two or more unions are INTER-union; INTRA-union is inside one union.',
-      'All union election disputes are filed with the NLRC Labor Arbiter':
-        'Wrong—certification election petitions and union disputes go to the Med-Arbiter or BLR, not the NLRC.',
-    },
     keyPoint:
       'Certification election petitions and union disputes go to the Med-Arbiter or BLR, not the NLRC.',
     explanation:
-      'Keep "inter" (between unions) vs. "intra" (within one union) straight, and route both to Med-Arbiter/BLR.',
+      'Inter = between unions; intra = within one union. Handled by DOLE Med-Arbiter or BLR, not the NLRC.',
   },
 
   // TOPIC 7
@@ -1952,6 +2046,21 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Security of Tenure & Due Process',
     prompt:
       'Explain in your own words: What is security of tenure, and what two due process requirements must an employer satisfy for a valid dismissal?',
+    reviewerAnswer:
+      'Security of tenure is a regular employee’s right not to be dismissed except for a just or authorized cause and after due process (1987 Constitution & Art. 294 [279]). A valid dismissal needs substantive due process (valid cause) and procedural due process (proper procedure), with the burden of proof on the employer.',
+    acceptedKeywords: [
+      'just or authorized cause',
+      'just cause',
+      'authorized cause',
+      'due process',
+      'substantive',
+      'procedural',
+      'valid cause',
+      'proper procedure',
+      'burden of proof',
+      'employer',
+      'art 294',
+    ],
     coreConcepts: [
       'Right of a regular employee not to be dismissed except for a just or authorized cause and after due process',
       'Requires substantive due process (valid cause) + procedural due process (correct procedure)',
@@ -1960,21 +2069,17 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'Guaranteed by the 1987 Constitution and Art. 294 [279] of the Labor Code',
       'The employer carries the burden of proof that the dismissal was valid',
     ],
-    trapConcepts: [
-      'The dismissed employee carries the burden of proving innocence',
-      'Only procedural due process is needed; a valid cause is optional',
+    contradictionPhrases: [
+      {
+        phrase: 'employee carries the burden',
+        reason: 'The EMPLOYER carries the burden of proof that the dismissal was valid.',
+      },
     ],
-    trapNotes: {
-      'The dismissed employee carries the burden of proving innocence':
-        'Wrong—the EMPLOYER carries the burden of proving the dismissal was valid.',
-      'Only procedural due process is needed; a valid cause is optional':
-        'Wrong—without a valid cause (substantive due process), the dismissal is illegal (reinstatement + full backwages).',
-    },
     keyPoint:
       'A valid dismissal needs both a valid cause (substantive) and the correct procedure (procedural).',
     greenMemorize: ['Article 294 [279]'],
     explanation:
-      'Both substantive cause and procedural notice/process are required, with the burden of proof on the employer.',
+      'Guaranteed by the 1987 Constitution and Art. 294 [279]; the employer carries the burden of proof.',
   },
   {
     id: 'exp-t7-2',
@@ -1984,6 +2089,22 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Illegal Dismissal & Constructive Dismissal',
     prompt:
       'Explain in your own words: What is constructive dismissal, and what remedies apply to illegal dismissal?',
+    reviewerAnswer:
+      'Constructive dismissal happens when continued work becomes impossible, unreasonable, or unlikely (e.g., demotion, big pay cut, harassment), forcing the employee to quit—and it is treated as illegal dismissal. Under Art. 294 [279], illegal dismissal entitles the employee to reinstatement without loss of seniority and full backwages (or separation pay in lieu of reinstatement if impossible).',
+    acceptedKeywords: [
+      'forced to quit',
+      'impossible',
+      'unreasonable',
+      'demotion',
+      'pay cut',
+      'harassment',
+      'reinstatement',
+      'full backwages',
+      'backwages',
+      'separation pay',
+      'strained relations',
+      'art 294',
+    ],
     coreConcepts: [
       'Constructive dismissal = employer makes work impossible/unreasonable (demotion, big pay cut, harassment), forcing the employee to quit',
       'Illegal dismissal remedies (Art. 294 [279]): reinstatement without loss of seniority + full backwages',
@@ -1992,21 +2113,17 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'If reinstatement is impossible (e.g., strained relations), separation pay in lieu of reinstatement is given',
       'Backwages include allowances and benefits from time pay was withheld until actual reinstatement',
     ],
-    trapConcepts: [
-      'Constructive dismissal is treated as a voluntary resignation requiring 30 days’ notice',
-      'Illegal dismissal awards only ₱30,000 nominal damages with no backwages',
+    contradictionPhrases: [
+      {
+        phrase: 'voluntary resignation',
+        reason: 'A forced resignation or unbearable demotion/harassment is constructive dismissal, treated as ILLEGAL dismissal.',
+      },
     ],
-    trapNotes: {
-      'Constructive dismissal is treated as a voluntary resignation requiring 30 days’ notice':
-        'Wrong—a forced resignation or unbearable demotion/harassment is treated as ILLEGAL dismissal.',
-      'Illegal dismissal awards only ₱30,000 nominal damages with no backwages':
-        'Wrong—₱30,000 nominal damages (Agabon) applies only when there IS a valid just cause but missing procedure.',
-    },
     keyPoint:
       'Illegal dismissal = reinstatement + full backwages (or separation pay if reinstatement is no longer possible).',
     greenMemorize: ['Article 294 [279]'],
     explanation:
-      'Constructive dismissal is treated identically to illegal dismissal under Art. 294 [279].',
+      'Constructive dismissal is treated legally as illegal dismissal under Art. 294 [279].',
   },
   {
     id: 'exp-t7-3',
@@ -2016,6 +2133,20 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Preventive Suspension',
     prompt:
       'Explain in your own words: When can preventive suspension be used, is it a penalty, and what happens after 30 days?',
+    reviewerAnswer:
+      'Preventive suspension is NOT a penalty. It temporarily removes an employee during an investigation only when their presence poses a serious and imminent threat to life, property, or the investigation. It may last up to 30 days; beyond that, the employee must be reinstated or paid.',
+    acceptedKeywords: [
+      'not a penalty',
+      'not penalty',
+      'investigation',
+      'serious',
+      'imminent threat',
+      'threat',
+      '30 days',
+      'thirty days',
+      'reinstated',
+      'paid',
+    ],
     coreConcepts: [
       'Not a penalty—temporarily removes an employee during investigation only when their presence poses a serious and imminent threat',
       'May last up to 30 days; beyond 30 days, the employee must be reinstated or paid',
@@ -2024,16 +2155,16 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'Threat may be to life, property, or the integrity of the investigation',
       'Contrasts with progressive discipline suspension (which is an actual penalty)',
     ],
-    trapConcepts: [
-      'Preventive suspension is a disciplinary punishment for minor tardiness',
-      'It can last up to 6 months unpaid while an investigation drags on',
+    contradictionPhrases: [
+      {
+        phrase: 'is a penalty',
+        reason: 'Preventive suspension is explicitly NOT a penalty.',
+      },
+      {
+        phrase: '6 months',
+        reason: 'Preventive suspension may not exceed 30 days (6 months is probation under Art. 296).',
+      },
     ],
-    trapNotes: {
-      'Preventive suspension is a disciplinary punishment for minor tardiness':
-        'Wrong—preventive suspension is NOT a penalty and requires a serious, imminent threat.',
-      'It can last up to 6 months unpaid while an investigation drags on':
-        'Wrong—6 months is the max probationary period (Art. 296); preventive suspension is capped at 30 days.',
-    },
     keyPoint: 'Preventive suspension is not a penalty and may not exceed 30 days.',
     greenMemorize: ['up to 30 days'],
     explanation:
@@ -2047,6 +2178,19 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Legitimate Job Contracting vs. Labor-Only Contracting',
     prompt:
       'Explain in your own words: What separates legitimate job contracting from prohibited labor-only contracting?',
+    reviewerAnswer:
+      'Legitimate job contracting exists when the contractor has substantial capital or investment and controls how its own workers perform the work. Labor-only contracting is prohibited (when the contractor lacks substantial capital and workers do activities directly related to the principal’s main business, or the principal controls the work); the principal is treated as the direct employer (Art. 106; DO 174-17).',
+    acceptedKeywords: [
+      'substantial capital',
+      'investment',
+      'control',
+      'controls',
+      'prohibited',
+      'main business',
+      'direct employer',
+      'art 106',
+      'do 174',
+    ],
     coreConcepts: [
       'Legitimate contracting: contractor has substantial capital/investment and controls how its workers perform the work',
       'Labor-only contracting (prohibited): lacks substantial capital, work is directly related to principal’s main business, or principal controls the work',
@@ -2055,21 +2199,17 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'In labor-only contracting, the principal is treated as the direct employer of the contractor’s workers',
       'Governed by Art. 106 of the Labor Code and DOLE DO No. 174, Series of 2017',
     ],
-    trapConcepts: [
-      'In labor-only contracting, the principal has zero responsibility for the workers’ wages',
-      'Legitimate contracting means the principal directly supervises the contractor’s workers',
+    contradictionPhrases: [
+      {
+        phrase: 'labor-only contracting is allowed',
+        reason: 'Labor-only contracting is strictly PROHIBITED under Art. 106 and DO 174-17.',
+      },
     ],
-    trapNotes: {
-      'In labor-only contracting, the principal has zero responsibility for the workers’ wages':
-        'Wrong—because labor-only contracting is prohibited, the principal becomes the direct employer.',
-      'Legitimate contracting means the principal directly supervises the contractor’s workers':
-        'Wrong—if the principal controls how the work is done, it points to prohibited labor-only contracting.',
-    },
     keyPoint:
       'Labor-only contracting is prohibited; the principal becomes the employer of the contractor’s workers.',
     greenMemorize: ['Article 106', 'DO 174-17'],
     explanation:
-      'Check two core tests: substantial capital/investment and who exercises control over how workers perform the job.',
+      'Check substantial capital/investment and who controls how the work is performed.',
   },
 
   // TOPIC 8
@@ -2081,6 +2221,22 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Job Demands-Resources (JD-R) Model & Burnout',
     prompt:
       'Explain in your own words: How does the JD-R model distinguish job demands from job resources?',
+    reviewerAnswer:
+      'Job demands (workload, time pressure, emotional strain) drain energy and lead to burnout (exhaustion, cynicism, reduced effectiveness). Job resources (support, autonomy, feedback, growth opportunities) build engagement.',
+    acceptedKeywords: [
+      'workload',
+      'time pressure',
+      'drain energy',
+      'burnout',
+      'exhaustion',
+      'cynicism',
+      'support',
+      'autonomy',
+      'feedback',
+      'growth',
+      'engagement',
+      'resources build engagement',
+    ],
     coreConcepts: [
       'Job demands (workload, time pressure, emotional strain) drain energy and lead to burnout',
       'Job resources (support, autonomy, feedback, growth opportunities) build engagement',
@@ -2089,16 +2245,12 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'Burnout is the opposite of engagement: exhaustion, cynicism, and reduced effectiveness',
       'Other drivers: meaningful work, good supervisor relationship, recognition, fairness, career growth',
     ],
-    trapConcepts: [
-      'Job demands build engagement while autonomy and feedback cause burnout',
-      'Burnout is defined as vigor, dedication, and absorption',
+    contradictionPhrases: [
+      {
+        phrase: 'demands build engagement',
+        reason: 'In the JD-R model, job RESOURCES build engagement while excessive job DEMANDS cause burnout.',
+      },
     ],
-    trapNotes: {
-      'Job demands build engagement while autonomy and feedback cause burnout':
-        'Wrong—you reversed the two sides of the JD-R model.',
-      'Burnout is defined as vigor, dedication, and absorption':
-        'Wrong—vigor, dedication, and absorption define ENGAGEMENT; burnout is exhaustion, cynicism, and reduced effectiveness.',
-    },
     keyPoint: 'Job resources build engagement; excessive job demands lead to burnout.',
     explanation:
       'Balancing high job demands with strong job resources prevents burnout and sustains engagement.',
@@ -2111,6 +2263,21 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Implicit Bias & Inclusive HR Practices',
     prompt:
       'Explain in your own words: What is implicit bias, and how can HR reduce its impact?',
+    reviewerAnswer:
+      'Implicit (unconscious) bias is an automatic attitude or stereotype affecting decisions (hiring, appraisals, promotions) without the person being aware of it. Countermeasures include structured interviews, blind resume screening, diverse interview panels, clear rating criteria, and bias-awareness training.',
+    acceptedKeywords: [
+      'unconscious',
+      'automatic',
+      'stereotype',
+      'without being aware',
+      'unaware',
+      'structured',
+      'blind resume',
+      'diverse',
+      'rating criteria',
+      'bias training',
+      'criteria-based',
+    ],
     coreConcepts: [
       'Automatic attitude or stereotype affecting hiring, appraisals, or promotions without conscious awareness',
       'Reduced via structured interviews, blind resume screening, diverse panels, clear criteria, and bias training',
@@ -2119,16 +2286,6 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'Connects to Topic 2 (selection) and Topic 4 (rater errors such as similarity bias and halo effect)',
       'Structured, criteria-based processes replace subjective gut-feel decisions',
     ],
-    trapConcepts: [
-      'Implicit bias is eliminated by unstructured informal chats and including photos/ages on resumes',
-      'Implicit bias only happens when someone openly admits prejudice',
-    ],
-    trapNotes: {
-      'Implicit bias is eliminated by unstructured informal chats and including photos/ages on resumes':
-        'Wrong—blind screening removes names, photos, and age, and structured criteria replace unstructured chats.',
-      'Implicit bias only happens when someone openly admits prejudice':
-        'Wrong—implicit bias is UNCONSCIOUS and affects decisions without the person being aware of it.',
-    },
     keyPoint: 'Structured, criteria-based processes reduce the effect of implicit bias.',
     explanation:
       'Standardizing evaluation rubrics and removing demographic cues keeps hiring and appraisals fair.',
@@ -2141,6 +2298,21 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'People Analytics & Algorithmic Bias',
     prompt:
       'Explain in your own words: What are the three levels of people analytics, and what is its biggest risk?',
+    reviewerAnswer:
+      'Descriptive analytics shows what happened, predictive shows what is likely to happen, and prescriptive shows what action to take. Its big risk is algorithmic bias—an algorithm trained on biased past decisions repeats and amplifies that bias at scale—plus employee privacy.',
+    acceptedKeywords: [
+      'descriptive',
+      'predictive',
+      'prescriptive',
+      'what happened',
+      'likely to happen',
+      'what action',
+      'algorithmic bias',
+      'bias',
+      'amplify',
+      'amplifies',
+      'privacy',
+    ],
     coreConcepts: [
       'Descriptive (what happened), Predictive (what is likely to happen), and Prescriptive (what action to take)',
       'Risk: algorithmic bias (repeating/amplifying biased past decisions at scale) and employee privacy',
@@ -2149,16 +2321,6 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'Uses workforce data and statistical analysis for evidence-based HR decisions',
       'Must respect employee privacy alongside RA 10173 (Data Privacy Act)',
     ],
-    trapConcepts: [
-      'Algorithms trained on past hiring decisions automatically remove all human bias',
-      'Descriptive analytics prescribes retention programs before turnover happens',
-    ],
-    trapNotes: {
-      'Algorithms trained on past hiring decisions automatically remove all human bias':
-        'Wrong—an algorithm trained on biased past decisions repeats and amplifies that bias at scale.',
-      'Descriptive analytics prescribes retention programs before turnover happens':
-        'Wrong—descriptive looks at what happened; PRESCRIPTIVE recommends what action to take.',
-    },
     keyPoint:
       'People analytics supports evidence-based decisions, but algorithms can repeat human bias at scale.',
     explanation:
@@ -2172,6 +2334,21 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
     targetTerm: 'Employer Branding & Employee Value Proposition (EVP)',
     prompt:
       'Explain in your own words: How do EVP and employer branding relate, and what happens if the EVP doesn’t match reality?',
+    reviewerAnswer:
+      'The EVP is the full set of rewards, benefits, culture, and opportunities an employer offers in return for an employee’s skills and effort; employer branding is how the organization is seen as a place to work outside and inside. If the EVP does not match reality, it breaks the psychological contract.',
+    acceptedKeywords: [
+      'rewards',
+      'offers',
+      'offer',
+      'seen',
+      'reputation',
+      'place to work',
+      'reality',
+      'psychological contract',
+      'breaks',
+      'retention',
+      'attracts',
+    ],
     coreConcepts: [
       'EVP = full set of rewards, benefits, culture, and opportunities offered for skills and effort; Employer branding = how the org is seen outside and inside',
       'EVP must match reality—unkept workplace promises break the psychological contract',
@@ -2180,19 +2357,9 @@ export const EXPLAIN_BANK: ExplainSeed[] = [
       'A strong EVP attracts better applicants, lowers hiring costs, and improves retention',
       'Links directly to Item 5 (psychological contract breach)',
     ],
-    trapConcepts: [
-      'Employer branding is only about selling products to external customers',
-      'Exaggerating the EVP during recruitment has no effect once employees are hired',
-    ],
-    trapNotes: {
-      'Employer branding is only about selling products to external customers':
-        'Wrong—employer branding is how the organization is seen as a place to work by current staff and job seekers.',
-      'Exaggerating the EVP during recruitment has no effect once employees are hired':
-        'Wrong—promising what the workplace doesn’t keep breaks the psychological contract and drives turnover.',
-    },
     keyPoint:
       'The EVP is what the employer offers in return for an employee’s work; employer branding is how that offer is seen outside.',
     explanation:
-      'EVP is the actual offer; employer branding is the reputation of that offer.',
+      'EVP is the actual offer; employer branding is the perception/reputation of that offer.',
   },
 ];

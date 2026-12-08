@@ -60,7 +60,7 @@ const TEST_TYPES: {
   {
     id: 'explain',
     title: 'Explain in Your Own Words',
-    desc: 'Short phrase or full explanation via concept chips',
+    desc: 'Type keywords, a short phrase, or a full explanation',
     icon: MessageSquareText,
   },
 ];
